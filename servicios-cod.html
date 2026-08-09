@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Servicios COD · Hoch[N.A]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep: #050810;
+    --space-black: #020308;
+    --cyan: #4df3ff;
+    --cyan-2: #7ff7ff;
+    --lime: #baff5c;
+    --purple: #b46bff;
+    --white: #f4f8ff;
+    --glass-bg: rgba(14, 22, 40, 0.65);
+    --glass-border: rgba(77, 243, 255, 0.35);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html, body{ 
+    min-height: 100vh;
+    background: transparent; 
+  }
+
+  body{
+    font-family:'Rajdhani', 'Segoe UI', sans-serif;
+    color: var(--white);
+    display:flex;
+    justify-content:center;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* ---------- BACKGROUND FIXADO ---------- */
+  .bg-space{
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -5;
+    background:
+      radial-gradient(ellipse 90% 60% at 20% 0%, rgba(77,60,180,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 60% at 85% 15%, rgba(20,120,160,0.16) 0%, transparent 60%),
+      radial-gradient(ellipse 120% 90% at 50% 100%, #0a1226 0%, transparent 70%),
+      linear-gradient(180deg, var(--navy-deep) 0%, var(--space-black) 75%);
+  }
+
+  canvas#sky{ 
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -4; 
+    pointer-events: none; 
+  }
+
+  .blobs{ 
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -3; 
+    overflow: hidden; 
+    pointer-events: none; 
+  }
+
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter: blur(50px);
+    opacity:0.35;
+    mix-blend-mode: screen;
+  }
+  .blob-1{ width:260px; height:260px; background: radial-gradient(circle, var(--cyan), transparent 70%); top:8%; left:-8%; animation: floatA 22s ease-in-out infinite; }
+  .blob-2{ width:220px; height:220px; background: radial-gradient(circle, var(--purple), transparent 70%); bottom:12%; right:-6%; animation: floatB 26s ease-in-out infinite; }
+  .blob-3{ width:180px; height:180px; background: radial-gradient(circle, var(--lime), transparent 70%); top:45%; right:8%; animation: floatC 19s ease-in-out infinite; }
+
+  @keyframes floatA{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(40px,60px); } }
+  @keyframes floatB{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-50px,-40px); } }
+  @keyframes floatC{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-30px,50px); } }
+
+  /* ---------- LAYOUT ---------- */
+  .page{
+    width:100%;
+    max-width:480px;
+    padding: 30px 20px 50px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    position:relative;
+    z-index:1;
+  }
+
+  /* ---------- BOTÓN VOLVER ---------- */
+  .btn-back {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cyan);
+    text-decoration: none;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    padding: 8px 16px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    transition: all 0.25s ease;
+  }
+  .btn-back:hover {
+    background: rgba(77, 243, 255, 0.15);
+    box-shadow: 0 0 12px rgba(77, 243, 255, 0.4);
+    transform: translateX(-3px);
+  }
+
+  /* ---------- HEADER ---------- */
+  .header-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-align: center;
+    color: var(--white);
+    text-shadow: 0 0 12px rgba(77, 243, 255, 0.6);
+    margin-bottom: 4px;
+  }
+
+  .header-sub {
+    font-size: 15px;
+    color: var(--lime);
+    text-align: center;
+    margin-bottom: 24px;
+    text-shadow: 0 0 8px rgba(186, 255, 92, 0.5);
+  }
+
+  /* ---------- CONTENEDOR CUESTIONARIO ---------- */
+  .quiz-card {
+    width: 100%;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 24px 20px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  /* Barra de progreso */
+  .progress-wrap {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, var(--cyan), var(--lime));
+    box-shadow: 0 0 10px var(--cyan);
+    transition: width 0.3s ease;
+  }
+
+  /* Pasos */
+  .step { display: none; }
+  .step.active { display: block; animation: fadeIn 0.3s ease forwards; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: var(--cyan-2);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(10, 20, 38, 0.6);
+    border: 1px solid rgba(77, 243, 255, 0.2);
+    border-radius: 14px;
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .opt-btn:hover {
+    border-color: var(--cyan);
+    background: rgba(77, 243, 255, 0.12);
+    box-shadow: 0 0 15px rgba(77, 243, 255, 0.25);
+    transform: translateY(-2px);
+  }
+
+  .opt-btn span.icon {
+    font-size: 14px;
+    color: var(--cyan);
+  }
+
+  /* Input Nombre */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .custom-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(5, 8, 16, 0.8);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.25s ease;
+  }
+
+  .custom-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(77, 243, 255, 0.3);
+  }
+
+  .btn-next {
+    width: 100%;
+    margin-top: 15px;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--cyan), #2f8fc2);
+    border: none;
+    border-radius: 12px;
+    color: var(--navy-deep);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 0 15px rgba(77, 243, 255, 0.4);
+  }
+
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 22px rgba(77, 243, 255, 0.7);
+  }
+
+  /* Resultado Final */
+  .result-box {
+    text-align: center;
+  }
+
+  .summary-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    background: rgba(186, 255, 92, 0.15);
+    border: 1px solid var(--lime);
+    color: var(--lime);
+    border-radius: 20px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .result-details {
+    background: rgba(5, 8, 16, 0.6);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 14px 0;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.5;
+    border-left: 3px solid var(--cyan);
+  }
+
+  .btn-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 0 18px rgba(37, 211, 102, 0.5);
+    transition: all 0.25s ease;
+    margin-top: 15px;
+  }
+
+  .btn-whatsapp:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 28px rgba(37, 211, 102, 0.8);
+  }
+
+  footer{
+    margin-top: 30px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(244,248,255,0.35);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-space"></div>
+<canvas id="sky"></canvas>
+<div class="blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="page">
+  <a href="index.html" class="btn-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    VOLVER
+  </a>
+
+  <div class="header-title">SERVICIOS COD</div>
+  <div class="header-sub">{ Cotizador &amp; Diagnóstico Web }</div>
+
+  <div class="quiz-card">
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- PASO 1 -->
+    <div class="step active" id="step1">
+      <div class="step-title">1. ¿Qué proyecto necesitas desarrollar?</div>
+      <div class="options-grid">
+        <button class="opt-btn" onclick="selectOption(1, 'Sitio Web Corporativo / Landing Page')">Landing Page / Web Profesional <span class="icon">▸</span></button>
+        <button class="opt-btn" onclick="selectOption(1, 'Tienda Online (E-commerce)')">Tienda Online / E-commerce <span class="icon">▸</span></button>
+        <button class="opt-btn" onclick="selectOption(1, 'Aplicación Web / Sistema a medida')">App Web / Sistema a Medida <span class="icon">▸</span></button>
+      </div>
+    </div>
+
+    <!-- PASO 2 -->
+    <div class="step" id="step2">
+      <div class="step-title">2. ¿Para qué rubro o sector es?</div>
+      <div class="options-grid">
+        <button class="opt-btn" onclick="selectOption(2, 'Comercio / Tienda física')">Comercio / Tienda Física <span class="icon">▸</span></button>
+        <button class="opt-btn" onclick="selectOption(2, 'Servicios Profesionales')">Servicios Profesionales <span class="icon">▸</span></button>
+        <button class="opt-btn" onclick="selectOption(2, 'Emprendimiento Personal')">Emprendimiento / Marca Personal <span class="icon">▸</span></button>
+      </div>
+    </div>
+
+    <!-- PASO 3 -->
+    <div class="step" id="step3">
+      <div class="step-title">3. ¿Qué urgencia tiene la entrega?</div>
+      <div class="options-grid">
+        <button class="opt-btn" onclick="selectOption(3, 'Urgente (Menos de 15 días)')">Urgente (Menos de 15 días) <span class="icon">▸</span></button>
+        <button class="opt-btn" onclick="selectOption(3, 'Normal (30 días aproximados)')">Normal (En el transcurso del mes) <span class="icon">▸</span></button>
+        <button class="opt-btn" onclick="selectOption(3, 'Sin prisa (Planificación futura)')">Sin apuro / Evaluando presupuestos <span class="icon">▸</span></button>
+      </div>
+    </div>
+
+    <!-- PASO 4 -->
+    <div class="step" id="step4">
+      <div class="step-title">4. ¿Cuál es tu nombre?</div>
+      <div class="input-group">
+        <input type="text" id="userName" class="custom-input" placeholder="Ej: Carlos Gómez" autocomplete="off">
+        <button class="btn-next" onclick="finishQuiz()">VER DIAGNÓSTICO FINAL</button>
+      </div>
+    </div>
+
+    <!-- PASO FINAL / RESULTADO -->
+    <div class="step" id="stepResult">
+      <div class="result-box">
+        <span class="summary-badge">DIAGNÓSTICO FINALIZADO</span>
+        <div class="step-title" id="resGreeting">¡Hola!</div>
+        <p style="font-size: 14px; color: rgba(244,248,255,0.8);">Tengo listo el resumen preliminar para tu proyecto de software:</p>
+        
+        <div class="result-details" id="resDetails"></div>
+
+        <p style="font-size: 13px; color: var(--lime);">Hacé clic abajo para enviarme directamente la consulta pre-armada a mi WhatsApp:</p>
+
+        <a href="#" id="whatsappBtn" target="_blank" class="btn-whatsapp">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.517 0-9.993 4.476-9.993 9.993 0 1.763.459 3.479 1.33 4.996l-1.417 5.176 5.297-1.389c1.464.798 3.116 1.217 4.783 1.217 5.518 0 9.993-4.476 9.993-9.993 0-5.517-4.475-9.993-9.993-9.993zm5.882 14.195c-.247.693-1.433 1.295-1.996 1.348-.518.048-1.192.082-3.411-.837-2.837-1.176-4.66-4.053-4.802-4.243-.141-.19-1.15-1.53-1.15-2.92 0-1.39.73-2.072 1.01-2.355.281-.282.613-.353.818-.353.204 0 .409.002.589.01.191.008.448-.073.702.535.254.608.871 2.128.948 2.282.077.155.127.338.025.543-.102.204-.153.332-.305.513-.153.18-.321.402-.459.54-.153.153-.312.321-.134.627.178.306.791 1.305 1.696 2.112 1.164 1.037 2.146 1.359 2.452 1.512.306.153.485.128.665-.077.18-.204.767-.895.972-1.202.204-.306.408-.255.689-.153.282.102 1.789.844 2.096.997.306.153.511.23.588.358.077.129.077.747-.17 1.44z"/></svg>
+          INICIAR CONSULTA VÍA WHATSAPP
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Hoch[N.A] © 2026</footer>
+</div>
+
+<script>
+  // Número de WhatsApp (Formato internacional sin +)
+  const PHONE_NUMBER = "5493434695369";
+
+  let quizData = {
+    tipo: '',
+    rubro: '',
+    urgencia: '',
+    nombre: ''
+  };
+
+  function selectOption(step, value) {
+    if(step === 1) quizData.tipo = value;
+    if(step === 2) quizData.rubro = value;
+    if(step === 3) quizData.urgencia = value;
+
+    document.getElementById(`step${step}`).classList.remove('active');
+    
+    const nextStep = step + 1;
+    document.getElementById(`step${nextStep}`).classList.add('active');
+    document.getElementById('progressBar').style.width = `${nextStep * 25}%`;
+  }
+
+  function finishQuiz() {
+    const nameInput = document.getElementById('userName').value.trim();
+    if(!nameInput) {
+      alert("Por favor ingresá tu nombre para continuar.");
+      return;
+    }
+    quizData.nombre = nameInput;
+
+    document.getElementById('step4').classList.remove('active');
+    document.getElementById('stepResult').classList.add('active');
+    document.getElementById('progressBar').style.width = '100%';
+
+    // Cargar datos en resultado
+    document.getElementById('resGreeting').innerText = `¡Hola ${quizData.nombre}!`;
+    document.getElementById('resDetails').innerHTML = `
+      <strong>• Proyecto:</strong> ${quizData.tipo}<br>
+      <strong>• Rubro:</strong> ${quizData.rubro}<br>
+      <strong>• Tiempo:</strong> ${quizData.urgencia}
+    `;
+
+    // Generar enlace WhatsApp
+    const message = `Hola Nahuel! Mi nombre es ${quizData.nombre}. Estuve navegando en tu web y completé el cotizador para un proyecto:%0A%0A- *Tipo:* ${quizData.tipo}%0A- *Rubro:* ${quizData.rubro}%0A- *Urgencia:* ${quizData.urgencia}%0A%0AQuisiera recibir más información y presupuesto preliminar.`;
+    
+    document.getElementById('whatsappBtn').href = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(decodeURIComponent(message))}`;
+  }
+
+  // ANIMACIÓN DE FONDO (CANVAS)
+  (function(){
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let w, h, stars, spores;
+
+    function resize(){
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      makeField();
+    }
+    window.addEventListener('resize', resize);
+
+    function makeField(){
+      const starCount = Math.floor((w*h)/3500);
+      stars = [];
+      for(let i=0; i<starCount; i++){
+        stars.push({
+          x: Math.random()*w,
+          y: Math.random()*h,
+          r: Math.random()*1.3 + 0.3,
+          baseA: Math.random()*0.5 + 0.3,
+          phase: Math.random()*Math.PI*2,
+          speed: 0.01 + Math.random()*0.02,
+          vy: Math.random()*0.12 + 0.03
+        });
+      }
+      const sporeCount = Math.floor((w*h)/10000);
+      spores = [];
+      const colors = ['125,240,255', '186,255,92', '180,120,255', '255,255,255'];
+      for(let i=0; i<sporeCount; i++){
+        spores.push({
+          x: Math.random()*w,
+          y: Math.random()*h,
+          r: Math.random()*2.2 + 1,
+          vy: (Math.random()*0.4 + 0.1),
+          vx: (Math.random()-0.5)*0.25,
+          a: Math.random()*0.5 + 0.2,
+          color: colors[Math.floor(Math.random()*colors.length)]
+        });
+      }
+    }
+    
+    resize();
+
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+
+      for(const s of stars){
+        s.phase += s.speed;
+        const a = s.baseA * (0.6 + 0.4*Math.sin(s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(244,248,255,${a})`;
+        ctx.fill();
+        s.y += s.vy;
+        if(s.y > h+4){ s.y = -4; s.x = Math.random()*w; }
+      }
+
+      for(const p of spores){
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(${p.color},${p.a})`;
+        ctx.shadowColor = `rgba(${p.color},0.9)`;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        p.y += p.vy;
+        p.x += p.vx;
+        if(p.y > h+6){ p.y = -6; p.x = Math.random()*w; }
+        if(p.x < -6) p.x = w+6;
+        if(p.x > w+6) p.x = -6;
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+</script>
+
+</body>
+</html>

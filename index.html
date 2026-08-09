@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hoch[N.A] · Nahuel Hochnadel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep: #050810;
+    --space-black: #020308;
+    --cyan: #4df3ff;
+    --cyan-2: #7ff7ff;
+    --lime: #baff5c;
+    --purple: #b46bff;
+    --white: #f4f8ff;
+    --glass-bg: rgba(14, 22, 40, 0.55);
+    --glass-border: rgba(77, 243, 255, 0.35);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html, body{ 
+    min-height: 100vh;
+    background: transparent; 
+  }
+
+  body{
+    font-family:'Rajdhani', 'Segoe UI', sans-serif;
+    color: var(--white);
+    display:flex;
+    justify-content:center;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* ---------- BACKGROUND FIXADO ---------- */
+  .bg-space{
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -5;
+    background:
+      radial-gradient(ellipse 90% 60% at 20% 0%, rgba(77,60,180,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 60% at 85% 15%, rgba(20,120,160,0.16) 0%, transparent 60%),
+      radial-gradient(ellipse 120% 90% at 50% 100%, #0a1226 0%, transparent 70%),
+      linear-gradient(180deg, var(--navy-deep) 0%, var(--space-black) 75%);
+  }
+
+  canvas#sky{ 
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -4; 
+    pointer-events: none; 
+  }
+
+  .blobs{ 
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -3; 
+    overflow: hidden; 
+    pointer-events: none; 
+  }
+
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter: blur(50px);
+    opacity:0.35;
+    mix-blend-mode: screen;
+  }
+  .blob-1{ width:260px; height:260px; background: radial-gradient(circle, var(--cyan), transparent 70%); top:8%; left:-8%; animation: floatA 22s ease-in-out infinite; }
+  .blob-2{ width:220px; height:220px; background: radial-gradient(circle, var(--purple), transparent 70%); bottom:12%; right:-6%; animation: floatB 26s ease-in-out infinite; }
+  .blob-3{ width:180px; height:180px; background: radial-gradient(circle, var(--lime), transparent 70%); top:45%; right:8%; animation: floatC 19s ease-in-out infinite; }
+
+  @keyframes floatA{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(40px,60px); } }
+  @keyframes floatB{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-50px,-40px); } }
+  @keyframes floatC{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-30px,50px); } }
+
+  /* ---------- LAYOUT ---------- */
+  .page{
+    width:100%;
+    max-width:460px;
+    padding: 34px 22px 50px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    position:relative;
+    z-index:1;
+    transition: opacity .35s ease;
+  }
+
+  .page.hidden{ display:none; }
+
+  /* ---------- BIENVENIDO ---------- */
+  .welcome-wrap{
+    position:relative;
+    padding: 14px 30px;
+    margin-bottom:6px;
+  }
+  .hud-corner{
+    position:absolute;
+    width:16px; height:16px;
+    border: 2px solid var(--cyan);
+    opacity:0.85;
+    filter: drop-shadow(0 0 5px rgba(77,243,255,0.85));
+  }
+  .hud-corner.tl{ top:0; left:0; border-right:none; border-bottom:none; }
+  .hud-corner.tr{ top:0; right:0; border-left:none; border-bottom:none; }
+  .hud-corner.bl{ bottom:0; left:0; border-right:none; border-top:none; }
+  .hud-corner.br{ bottom:0; right:0; border-left:none; border-top:none; }
+
+  @keyframes hudFlicker{
+    0%,100%{ opacity:1; }
+    50%{ opacity:0.88; }
+    92%{ opacity:0.55; }
+    94%{ opacity:1; }
+  }
+
+  .welcome{
+    font-family:'Orbitron', sans-serif;
+    font-weight:800;
+    font-size: clamp(26px, 7.5vw, 38px);
+    letter-spacing: 5px;
+    text-transform:uppercase;
+    text-align:center;
+    background: linear-gradient(90deg, var(--cyan-2), var(--white) 45%, var(--cyan) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow: 0 0 22px rgba(77,243,255,0.55);
+    margin-bottom:0;
+    position:relative;
+    animation: hudFlicker 5s infinite;
+  }
+
+  .welcome-bar{
+    width:120px; height:2px;
+    margin: 0 auto 28px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--lime), transparent);
+    box-shadow: 0 0 10px rgba(77,243,255,0.8);
+    position:relative;
+    overflow:hidden;
+  }
+  .welcome-bar::after{
+    content:"";
+    position:absolute; top:0; left:-40%;
+    width:40%; height:100%;
+    background: linear-gradient(90deg, transparent, #fff, transparent);
+    animation: shimmer 3.2s ease-in-out infinite;
+  }
+  @keyframes shimmer{ 0%{ left:-40%; } 100%{ left:120%; } }
+
+  /* ---------- AVATAR ---------- */
+  .avatar-ring{
+    width:170px; height:170px;
+    aspect-ratio: 1 / 1;
+    flex-shrink:0;
+    border-radius:50%;
+    padding:4px;
+    background: conic-gradient(from 200deg, var(--cyan), var(--lime) 35%, var(--purple) 70%, var(--cyan) 100%);
+    box-shadow: 0 0 20px rgba(77,243,255,0.5), 0 0 46px rgba(77,243,255,0.2);
+    animation: pulseGlow 4s ease-in-out infinite;
+    margin-bottom:18px;
+  }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow: 0 0 20px rgba(77,243,255,0.45), 0 0 46px rgba(77,243,255,0.18); }
+    50%{ box-shadow: 0 0 28px rgba(77,243,255,0.7), 0 0 60px rgba(77,243,255,0.32); }
+  }
+
+  .avatar-slot{
+    width:100%; height:100%;
+    aspect-ratio: 1 / 1;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #16233f, #060a14 75%);
+    display:flex; align-items:center; justify-content:center;
+    border: 2px solid var(--space-black);
+    overflow:hidden;
+  }
+  
+  .avatar-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+  }
+
+  /* ---------- NOMBRE ---------- */
+  .name{
+    font-family:'Orbitron', sans-serif;
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    text-align:center;
+    background: linear-gradient(180deg, #ffffff, #bfeaff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    -webkit-text-stroke: 0.4px rgba(77,243,255,0.5);
+    text-shadow: 0 0 16px rgba(77,243,255,0.45);
+    margin-bottom:16px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+
+  .hud-tick{
+    font-size:13px;
+    color: var(--cyan);
+    text-shadow: 0 0 8px var(--cyan);
+    opacity:0.85;
+    -webkit-text-fill-color: var(--cyan);
+  }
+
+  /* ---------- LOGO ---------- */
+  .brand{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-bottom:36px;
+    width:100%;
+  }
+
+  .brand-top{
+    display:flex;
+    align-items:flex-end;
+    gap:6px;
+    position:relative;
+    transform: perspective(600px) rotateX(8deg);
+    transform-style: preserve-3d;
+  }
+
+  .ticks{
+    display:flex;
+    gap:5px;
+    position:absolute;
+    top:-16px;
+    left:18px;
+  }
+  .ticks span{
+    display:block;
+    width:3px; height:20px;
+    border-radius:2px;
+    background: linear-gradient(180deg, var(--lime), var(--cyan));
+    box-shadow: 0 0 8px rgba(77,243,255,0.8);
+    transform: rotate(18deg);
+  }
+  .ticks span:nth-child(2){ transform: rotate(18deg) translateY(2px); }
+  .ticks span:nth-child(3){ transform: rotate(18deg) translateY(4px); }
+
+  .hoch{
+    font-family:'Brush Script MT','Segoe Script', cursive;
+    font-size:58px;
+    line-height:1;
+    background: linear-gradient(160deg, #6fc9ff 0%, #3aa7d6 50%, #2f8fc2 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:
+      1px 1px 0 rgba(30,70,100,0.7),
+      2px 2px 0 rgba(22,58,88,0.6),
+      3px 3px 0 rgba(15,46,74,0.5),
+      4px 4px 6px rgba(0,0,0,0.55);
+    filter: drop-shadow(0 0 10px rgba(77,243,255,0.75)) drop-shadow(0 0 22px rgba(77,243,255,0.4));
+  }
+
+  .na-box{
+    font-family:'Orbitron', sans-serif;
+    font-size:24px;
+    font-weight:700;
+    color: var(--white);
+    border:2px solid rgba(244,248,255,0.85);
+    border-radius:6px;
+    padding:2px 10px;
+    margin-left:2px;
+    margin-bottom:8px;
+    letter-spacing:1px;
+    box-shadow: 0 0 12px rgba(244,248,255,0.35), inset 0 0 8px rgba(77,243,255,0.15), 3px 4px 0 rgba(0,0,0,0.35);
+  }
+
+  .tagline{
+    margin-top:10px;
+    font-family:'Rajdhani', sans-serif;
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:1.5px;
+    color: var(--lime);
+    text-shadow: 0 0 12px rgba(186,255,92,0.75);
+  }
+
+  /* ---------- BOTONES ---------- */
+  .links{ width:100%; display:flex; flex-direction:column; gap:18px; }
+
+  .card{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    width:100%;
+    padding:18px;
+    border-radius:22px;
+    background: var(--glass-bg);
+    border:1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+    text-decoration:none;
+    color:inherit;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    cursor:pointer;
+  }
+
+  .card:hover, .card:active, .card:focus-visible{
+    transform: translateY(-3px);
+    border-color: rgba(77,243,255,0.8);
+    box-shadow: 0 0 26px rgba(77,243,255,0.4), 0 10px 30px rgba(0,0,0,0.5);
+    outline:none;
+  }
+
+  .icon-wrap{
+    flex:0 0 auto;
+    width:50px; height:50px;
+    border-radius:15px;
+    display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(145deg, rgba(77,243,255,0.16), rgba(77,243,255,0.02));
+    box-shadow:
+      inset 2px 2px 4px rgba(255,255,255,0.12),
+      inset -3px -3px 6px rgba(0,0,0,0.6),
+      0 4px 10px rgba(0,0,0,0.5);
+    transition: all .3s ease;
+    transform-style: preserve-3d;
+    transform: perspective(400px) rotateX(16deg) rotateY(-14deg);
+  }
+  .card:hover .icon-wrap, .card:active .icon-wrap{
+    transform: perspective(400px) rotateX(6deg) rotateY(-4deg) scale(1.12);
+  }
+
+  .icon-wrap svg{ width:26px; height:26px; transition: filter .3s ease; transform: translateZ(4px); }
+  .card:hover .icon-wrap svg, .card:active .icon-wrap svg{
+    filter: drop-shadow(0 0 8px currentColor) brightness(1.4);
+  }
+
+  .icon-cyan{
+    background: linear-gradient(145deg, rgba(77,243,255,0.4), rgba(77,243,255,0.04));
+    box-shadow:
+      inset 2px 2px 4px rgba(255,255,255,0.18),
+      inset -3px -3px 6px rgba(0,0,0,0.6),
+      0 4px 10px rgba(0,0,0,0.5),
+      0 0 16px rgba(77,243,255,0.4);
+  }
+  .card:hover .icon-cyan, .card:active .icon-cyan{
+    box-shadow:
+      inset 2px 2px 5px rgba(255,255,255,0.3),
+      inset -3px -3px 7px rgba(0,0,0,0.55),
+      0 6px 18px rgba(0,0,0,0.6),
+      0 0 30px rgba(77,243,255,0.85);
+  }
+
+  .icon-lime{
+    background: linear-gradient(145deg, rgba(186,255,92,0.4), rgba(186,255,92,0.04));
+    box-shadow:
+      inset 2px 2px 4px rgba(255,255,255,0.18),
+      inset -3px -3px 6px rgba(0,0,0,0.6),
+      0 4px 10px rgba(0,0,0,0.5),
+      0 0 16px rgba(186,255,92,0.4);
+  }
+  .card:hover .icon-lime, .card:active .icon-lime{
+    box-shadow:
+      inset 2px 2px 5px rgba(255,255,255,0.3),
+      inset -3px -3px 7px rgba(0,0,0,0.55),
+      0 6px 18px rgba(0,0,0,0.6),
+      0 0 30px rgba(186,255,92,0.85);
+  }
+
+  .icon-purple{
+    background: linear-gradient(145deg, rgba(180,107,255,0.4), rgba(180,107,255,0.04));
+    box-shadow:
+      inset 2px 2px 4px rgba(255,255,255,0.18),
+      inset -3px -3px 6px rgba(0,0,0,0.6),
+      0 4px 10px rgba(0,0,0,0.5),
+      0 0 16px rgba(180,107,255,0.4);
+  }
+  .card:hover .icon-purple, .card:active .icon-purple{
+    box-shadow:
+      inset 2px 2px 5px rgba(255,255,255,0.3),
+      inset -3px -3px 7px rgba(0,0,0,0.55),
+      0 6px 18px rgba(0,0,0,0.6),
+      0 0 30px rgba(180,107,255,0.85);
+  }
+
+  .card-text{ flex:1 1 auto; min-width:0; }
+
+  .card-title{
+    font-family:'Orbitron', sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:1.2px;
+    color:var(--white);
+    text-shadow:0 0 8px rgba(77,243,255,0.35);
+  }
+  .card-title::before{
+    content:"▸ ";
+    color: var(--cyan);
+    text-shadow: 0 0 6px var(--cyan);
+  }
+
+  .card-sub{
+    margin-top:4px;
+    font-family:'Rajdhani', sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    color: rgba(244,248,255,0.68);
+    line-height:1.35;
+  }
+
+  .chevron{ flex:0 0 auto; color: var(--cyan); opacity:0.85; transition: transform .3s ease; }
+  .card:hover .chevron, .card:active .chevron{ transform: translateX(4px); }
+
+  /* ---------- REDES SOCIALES ---------- */
+  .social-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 36px;
+    width: 100%;
+  }
+
+  .social-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cyan);
+    text-decoration: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  }
+
+  .social-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    transition: transform 0.25s ease, filter 0.25s ease;
+  }
+
+  .social-btn:hover, .social-btn:active {
+    transform: translateY(-3px) scale(1.08);
+    border-color: var(--cyan);
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(77, 243, 255, 0.6), 0 6px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .social-btn:hover svg {
+    filter: drop-shadow(0 0 6px var(--cyan));
+  }
+
+  footer{
+    margin-top:20px;
+    font-size:11px;
+    letter-spacing:2px;
+    color: rgba(244,248,255,0.35);
+    text-transform:uppercase;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (min-width:700px){
+    .page{ max-width:480px; padding-top:56px; }
+    .avatar-ring{ width:160px; height:160px; }
+    .hoch{ font-size:64px; }
+  }
+
+  @media (max-width:360px){
+    .hoch{ font-size:48px; }
+    .na-box{ font-size:20px; }
+    .tagline{ font-size:15px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .avatar-ring, .blob, .welcome-bar::after{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-space"></div>
+<canvas id="sky"></canvas>
+<div class="blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- ============ PAGINA PRINCIPAL ============ -->
+<div class="page" id="page-main">
+
+  <div class="welcome-wrap">
+    <span class="hud-corner tl"></span><span class="hud-corner tr"></span>
+    <div class="welcome">Bienvenido</div>
+    <span class="hud-corner bl"></span><span class="hud-corner br"></span>
+  </div>
+  <div class="welcome-bar"></div>
+
+  <div class="avatar-ring">
+    <div class="avatar-slot">
+      <img src="img/foto.jpg" alt="Nahuel Hochnadel">
+    </div>
+  </div>
+
+  <div class="name"><span class="hud-tick">▹</span>Nahuel Hochnadel<span class="hud-tick">◃</span></div>
+
+  <div class="brand">
+    <div class="brand-top">
+      <div class="ticks"><span></span><span></span><span></span></div>
+      <span class="hoch">Hoch</span>
+      <span class="na-box">[N.A]</span>
+    </div>
+    <div class="tagline">{ Dev-Eng &amp; Code }</div>
+  </div>
+
+  <div class="links">
+
+    <a class="card" href="servicios-cod.html">
+      <div class="icon-wrap icon-cyan">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8.5 7L3.5 12L8.5 17" stroke="#4df3ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15.5 7L20.5 12L15.5 17" stroke="#4df3ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <div class="card-title">MIS SERVICIOS COD</div>
+        <div class="card-sub">Webs, apps y soluciones digitales a medida</div>
+      </div>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+
+    <a class="card" href="servicios-3d.html">
+      <div class="icon-wrap icon-lime">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="#baff5c" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M4 7.5L12 12L20 7.5" stroke="#baff5c" stroke-width="1.6"/>
+          <path d="M12 12V21" stroke="#baff5c" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <div class="card-title">MIS SERVICIOS 3D</div>
+        <div class="card-sub">Ideas, diseños y piezas en 3D personalizadas a medida</div>
+      </div>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+
+    <a class="card" href="Me precento.html" id="btnAbout">
+      <div class="icon-wrap icon-purple">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="9" stroke="#b46bff" stroke-width="1.6"/>
+          <path d="M9.5 9.3C9.7 8 10.9 7.2 12.1 7.3C13.4 7.4 14.4 8.4 14.3 9.6C14.2 10.7 13.3 11.1 12.6 11.6C12 12 11.9 12.5 11.9 13.2" stroke="#b46bff" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="12" cy="16" r="0.9" fill="#b46bff"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <div class="card-title">¿QUIERES SABER MÁS DE MÍ?</div>
+        <div class="card-sub">Conocé mi historia y lo que hago</div>
+      </div>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+
+  </div>
+
+  <!-- BARRAS Y REDES SOCIALES -->
+  <div class="social-container">
+    <!-- Instagram 1 (Tech/Code) -->
+    <a href="https://www.instagram.com/hoch_3d_works?igsh=Z3VqeHQ2c2JrN210" target="_blank" rel="noopener" class="social-btn" title="Instagram Tech">
+      <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    </a>
+    <!-- Instagram 2 (3D Works) -->
+    <a href="https://www.instagram.com/hoch_tech_academy?igsh=MWR6aTl1bW56N2IwMw==" target="_blank" rel="noopener" class="social-btn" title="Instagram 3D">
+      <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    </a>
+    <!-- TikTok -->
+    <a href="https://www.tiktok.com/@hoch_3d_works?_r=1&_t=ZS-98kA6tGXoiC" target="_blank" rel="noopener" class="social-btn" title="TikTok">
+      <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.29-2.67.81-5.38 2.84-7.03 1.36-1.1 3.08-1.67 4.84-1.63.12 0 .24.01.36.01v4.18c-.52-.08-1.05-.06-1.57.06-.88.19-1.68.74-2.12 1.51-.54.91-.56 2.08-.12 3.03.41.93 1.31 1.62 2.33 1.78 1.03.17 2.1-.13 2.87-.83.67-.59 1.06-1.44 1.07-2.34.03-3.89.01-7.78.02-11.67z"/></svg>
+    </a>
+    <!-- Facebook -->
+    <a href="https://www.facebook.com/share/1LNkFLyPd6/" target="_blank" rel="noopener" class="social-btn" title="Facebook">
+      <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+  </div>
+
+  <footer>Hoch[N.A] © 2026</footer>
+</div>
+
+<script>
+  (function(){
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let w, h, stars, spores;
+
+    function resize(){
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      makeField();
+    }
+    window.addEventListener('resize', resize);
+
+    function makeField(){
+      const starCount = Math.floor((w*h)/3500);
+      stars = [];
+      for(let i=0; i<starCount; i++){
+        stars.push({
+          x: Math.random()*w,
+          y: Math.random()*h,
+          r: Math.random()*1.3 + 0.3,
+          baseA: Math.random()*0.5 + 0.3,
+          phase: Math.random()*Math.PI*2,
+          speed: 0.01 + Math.random()*0.02,
+          vy: Math.random()*0.12 + 0.03
+        });
+      }
+      const sporeCount = Math.floor((w*h)/10000);
+      spores = [];
+      const colors = ['125,240,255', '186,255,92', '180,120,255', '255,255,255'];
+      for(let i=0; i<sporeCount; i++){
+        spores.push({
+          x: Math.random()*w,
+          y: Math.random()*h,
+          r: Math.random()*2.2 + 1,
+          vy: (Math.random()*0.4 + 0.1),
+          vx: (Math.random()-0.5)*0.25,
+          a: Math.random()*0.5 + 0.2,
+          color: colors[Math.floor(Math.random()*colors.length)]
+        });
+      }
+    }
+    
+    resize();
+
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+
+      for(const s of stars){
+        s.phase += s.speed;
+        const a = s.baseA * (0.6 + 0.4*Math.sin(s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(244,248,255,${a})`;
+        ctx.fill();
+        s.y += s.vy;
+        if(s.y > h+4){ s.y = -4; s.x = Math.random()*w; }
+      }
+
+      for(const p of spores){
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(${p.color},${p.a})`;
+        ctx.shadowColor = `rgba(${p.color},0.9)`;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        p.y += p.vy;
+        p.x += p.vx;
+        if(p.y > h+6){ p.y = -6; p.x = Math.random()*w; }
+        if(p.x < -6) p.x = w+6;
+        if(p.x > w+6) p.x = -6;
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+</script>
+
+</body>
+</html>
